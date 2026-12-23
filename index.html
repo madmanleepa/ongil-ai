@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온길 AI</title>
+<meta name="claude:search" content="독거 어르신 돌봄 서비스의 웹 시연 화면입니다. 왼쪽에는 보호자가 쓰는 스마트폰 앱이, 오른쪽에는 AI가 위험 점수를 계산한 근거를 보여주는 도시 분석 상황판이 나란히 있습니다. 조절 막대와 상황 버튼으로 점수가 바뀌는 모습을 시연할 수 있습니다. 스마트시티 관제 대시보드, 돌봄 앱 프로토타입입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#0b0f14);--ink:light-dark(#18202a,#e8edf2);--mute:light-dark(#5f6b78,#98a4b0);--line:light-dark(#dfe4ea,#243041);--card:light-dark(#ffffff,#141b24);--brand:#e8743b;--brand2:light-dark(#c95a22,#f39a68);--ok:#2fa36b;--warn:#e3a12f;--bad:#e2513d;--dk:#0f1b2b;--dk2:#16263b;--dk3:#1e3250;--dkink:#e9f0f7;--dkmute:#93a6bd}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;background:var(--card);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.logo small{font-weight:500;font-size:13px;color:var(--mute);margin-left:6px}
+.meta{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);flex-wrap:wrap;justify-content:flex-end}
+.pill{border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.live{display:inline-flex;align-items:center;gap:6px}.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+.tabs{display:none;gap:6px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tabs button{flex:1;border:1px solid var(--line);background:none;border-radius:12px;padding:11px;font-weight:700;min-height:44px;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+@media(max-width:900px){.tabs{display:flex}.bar{padding:12px 16px}.meta .hide-s,.logo small{display:none}.meta{font-size:12px}}
+</style>
+<header class="bar">
+<div class="logo"><i>온</i>온길 AI<small>돌봄 공백 6일을 지키는 익산 안부 서비스</small></div>
+<div class="meta"><span class="pill live hide-s">시범 운영 · 익산</span><span class="pill hide-s" id="clock"></span><span class="pill">시연용 가상 데이터</span></div>
+</header>
+<nav class="tabs" id="tabs"><button data-v="app" aria-pressed="true">시민 앱</button><button data-v="ops" aria-pressed="false">AI 분석판</button></nav>
+
+<style>
+main{display:grid;grid-template-columns:38fr 62fr;gap:0;min-height:calc(100vh - 62px)}
+.left{display:flex;justify-content:center;align-items:flex-start;padding:32px 20px;background:linear-gradient(160deg,light-dark(#f7f3ef,#121820) 0%,var(--bg) 70%)}
+.right{background:var(--dk);color:var(--dkink);padding:24px 28px 32px}
+@media(max-width:900px){main{grid-template-columns:1fr}.left,.right{display:none}.left.on,.right.on{display:flex}.right.on{display:block}.left{padding:18px 12px}.right{padding:18px 14px}}
+</style>
+<main>
+
+<style>
+.phone{width:min(380px,100%);height:780px;max-height:calc(100vh - 110px);min-height:640px;background:#111;border-radius:46px;padding:11px;box-shadow:0 30px 60px -20px rgba(15,27,43,.45),0 0 0 1px rgba(0,0,0,.08);position:sticky;top:24px}
+.screen{height:100%;border-radius:36px;overflow:hidden;background:light-dark(#f6f7f9,#0f141a);display:flex;flex-direction:column;position:relative}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:96px;height:26px;background:#111;border-radius:14px;z-index:3}
+.sbar{display:flex;justify-content:space-between;padding:12px 26px 4px;font-size:12px;font-weight:700}
+.ahead{padding:10px 18px 12px;display:flex;justify-content:space-between;align-items:center}
+.ahead h2{font-size:18px;letter-spacing:-.02em}.ahead p{font-size:12px;color:var(--mute)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800}
+.ascroll{flex:1;overflow-y:auto;padding:0 14px 18px;display:flex;flex-direction:column;gap:12px}
+.ac{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(15,27,43,.06),0 6px 16px -10px rgba(15,27,43,.15)}
+.ac h4{font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ac h4 span{font-size:12px;font-weight:500;color:var(--mute)}
+.stat{color:#fff;padding:18px}
+.stat .row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.stat .lv{font-size:13px;opacity:.9}.stat .nm{font-size:22px;font-weight:800;margin-top:2px;letter-spacing:-.02em}
+.stat .sc{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.04em}.stat .sc small{font-size:14px;font-weight:600;opacity:.85}
+.stat .nx{margin-top:12px;background:rgba(255,255,255,.18);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600}
+.todo{display:grid;gap:8px}
+.todo button{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:none;border-radius:14px;padding:11px 12px;min-height:48px;font-weight:600;font-size:14px}
+.todo b{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--ink)}
+.help{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.help button{border:0;border-radius:14px;padding:12px 6px;font-size:12px;font-weight:700;min-height:64px;background:light-dark(#f1f3f6,#1c242e);display:flex;flex-direction:column;align-items:center;gap:6px}
+.help button svg{width:20px;height:20px}
+.help .tts{background:var(--brand);color:#fff}
+.toast{font-size:12px;color:var(--ok);font-weight:600;margin-top:8px;min-height:1em}
+.memo{font-size:14px;line-height:1.6}
+.memo .by{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--mute)}
+.memo .by i{width:22px;height:22px;border-radius:50%;background:light-dark(#e6ecf3,#243041);font-style:normal;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--ink)}
+.diet .tag{display:inline-block;background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand2);font-weight:700;font-size:12px;border-radius:8px;padding:3px 8px;margin-bottom:6px}
+.nut{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.nut div{background:light-dark(#f4f6f8,#1a222c);border-radius:10px;padding:7px 4px;text-align:center;font-size:11px;color:var(--mute)}
+.nut b{display:block;font-size:13px;color:var(--ink)}
+.dish{display:flex;flex-wrap:wrap;gap:5px}.dish span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.med{display:grid;gap:8px}
+.med div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding-top:8px;border-top:1px solid var(--line)}
+.med div:first-child{border-top:0;padding-top:0}
+.med b{font-size:13px}.med small{grid-column:1;font-size:12px;color:var(--mute)}
+.med em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
+.env{display:flex;gap:12px;align-items:center;font-size:13px}
+.env .t{font-size:28px;font-weight:800;letter-spacing:-.03em}
+.pub{background:color-mix(in srgb,var(--ok) 12%,var(--card))}.pub h4{color:var(--ok)}.pub p{font-size:13px}
+.ad{border:1px dashed var(--line);background:none;box-shadow:none}
+.ad h4 em{font-style:normal;font-size:10px;border:1px solid var(--mute);color:var(--mute);border-radius:5px;padding:0 5px}
+.ad p{font-size:12px;color:var(--mute)}
+.fine{font-size:11px;color:var(--mute);text-align:center;padding:4px 8px 0}
+</style>
+<section class="left on" id="v-app" aria-label="시민 앱 화면">
+<div class="phone"><div class="screen">
+<div class="notch"></div>
+<div class="sbar"><span id="ptime">10:30</span><span>5G ▮▮▮</span></div>
+<div class="ahead"><div><p>보호자 앱 · 온길 안심</p><h2 id="aTitle"></h2></div><div class="avatar" id="aAv"></div></div>
+<div class="ascroll" id="ascroll">
+<div class="ac stat" id="aStat"></div>
+<div class="ac"><h4>지금 바로 할 일 <span id="aTodoSub"></span></h4><div class="todo" id="aTodo"></div><p class="toast" id="aToast" role="status"></p></div>
+<div class="ac"><h4>도움이 필요할 때</h4><div class="help" id="aHelp">
+<button class="tts" data-h="tts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>소리로 듣기</button>
+<button data-h="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>매니저에게</button>
+<button data-h="cen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg>복지관 상담</button>
+</div></div>
+<div class="ac memo" id="aMemo"></div>
+<div class="ac diet" id="aDiet"></div>
+<div class="ac" id="aMed"></div>
+<div class="ac" id="aEnv"></div>
+<div class="ac pub" id="aPub"></div>
+<div class="ac ad"><h4>남은 반찬 걱정 없이, 전통시장 반찬 추가 <em>광고</em></h4><p>온길 제휴 시장 가게 · 다음 방문 때 함께 전해 드려요. 광고는 건강 기록을 쓰지 않습니다.</p></div>
+<p class="fine">의료 진단이 아닌 생활 관찰 기록입니다 · 어르신 동의 범위 안에서 공유</p>
+</div>
+</div></div>
+</section>
+
+<style>
+.rh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.rh h1{font-size:24px;letter-spacing:-.02em;line-height:1.2}.rh p{color:var(--dkmute);font-size:13px;margin-top:4px}
+.people{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px}
+.people button{flex:none;display:flex;align-items:center;gap:8px;background:var(--dk2);border:1px solid var(--dk3);border-radius:12px;padding:8px 12px;min-height:44px;color:var(--dkink);font-size:13px}
+.people button[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
+.people i{width:9px;height:9px;border-radius:50%;flex:none}
+.people small{color:var(--dkmute);margin-left:2px}
+.g{display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.c{background:var(--dk2);border:1px solid var(--dk3);border-radius:18px;padding:18px;box-shadow:0 10px 30px -18px rgba(0,0,0,.6)}
+.c h3{font-size:13px;font-weight:600;color:var(--dkmute);margin-bottom:12px;display:flex;justify-content:space-between;gap:8px}
+.c h3 em{font-style:normal;color:var(--dkink);font-weight:500}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s8{grid-column:span 8}.s6{grid-column:span 6}.s12{grid-column:span 12}
+@media(max-width:1280px){.s4,.s5,.s7,.s8{grid-column:span 12}.s6{grid-column:span 6}}
+@media(max-width:700px){.s6{grid-column:span 12}}
+</style>
+<section class="right" id="v-ops" aria-label="AI 도시 분석 상황판">
+<div class="rh"><div><h1>AI 도시 분석 상황판</h1><p>방문 기록 · 치료식 섭취 · 가족 연락 · 기상 특보를 함께 읽어 오늘 먼저 찾아갈 곳을 정합니다</p></div></div>
+<div class="people" id="people"></div>
+<div class="g">
+
+<style>
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ring{width:132px;height:132px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring b{font-size:40px;line-height:1;letter-spacing:-.04em;display:block}.ring span{font-size:12px;color:var(--dkmute)}
+.vt .lv{display:inline-block;font-weight:800;font-size:14px;border-radius:8px;padding:4px 10px;color:#fff}
+.vt h2{font-size:20px;margin:10px 0 4px;letter-spacing:-.02em}
+.vt p{font-size:13px;color:var(--dkmute)}
+.scale{margin-top:14px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ok) 0 30%,var(--warn) 30% 60%,var(--bad) 60%);position:relative}
+.scale i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:#fff;transition:left .4s}
+.scale+div{display:flex;justify-content:space-between;font-size:11px;color:var(--dkmute);margin-top:6px}
+</style>
+<div class="c s5"><h3>AI 판단 결과 <em id="vName"></em></h3>
+<div class="verdict"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#24395a" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .5s,stroke .3s"/></svg><div><p><b id="vScore">0</b><span>/ 100 위험 점수</span></p></div></div>
+<div class="vt"><span class="lv" id="vLv"></span><h2 id="vAct"></h2><p id="vSub"></p></div></div>
+<div class="scale"><i id="vMark"></i></div><div><span>0 녹색 · 정기 방문</span><span>30 황색</span><span>60 적색 · 100</span></div>
+</div>
+
+<style>
+.maj{display:grid;gap:14px}
+.maj .row{display:grid;grid-template-columns:150px 1fr 70px;gap:12px;align-items:center}
+.maj .nm b{display:block;font-size:14px}.maj .nm small{font-size:11px;color:var(--dkmute)}
+.maj .tr{height:12px;border-radius:6px;background:#22375a;overflow:hidden}
+.maj .tr i{display:block;height:100%;border-radius:6px;transition:width .45s}
+.maj .vl{text-align:right;font-size:13px;color:var(--dkmute);white-space:nowrap}.maj .vl b{font-size:16px;color:var(--dkink)}
+.maj .tot{display:flex;justify-content:space-between;border-top:1px solid var(--dk3);padding-top:12px;font-size:13px;color:var(--dkmute)}
+.maj .tot b{color:var(--dkink);font-size:15px}
+</style>
+<div class="c s7"><h3>전공 점수표 <em>요소 점수 × 중요도 = 기여 점수</em></h3><div class="maj" id="maj"></div></div>
+
+<style>
+.why{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.why li{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;background:#12223a;border-radius:12px;padding:10px 12px;font-size:13px}
+.why li b{font-size:15px;text-align:center;border-radius:8px;padding:3px 0;color:#fff}
+.why li small{display:block;color:var(--dkmute);font-size:11px}
+</style>
+<div class="c s5"><h3>판단 근거 <em>점수를 올린 순서</em></h3><ol class="why" id="why"></ol></div>
+
+<style>
+.map svg{width:100%;height:auto;display:block}
+.map text{font-family:inherit}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--dkmute);margin-top:8px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--c)}
+</style>
+<div class="c s7 map"><h3>익산 시범 지역 현황 <em>도식 지도 · 실제 위치와 다름</em></h3><svg id="map" viewBox="0 0 560 300" role="img" aria-label="익산 동별 어르신 위험 등급 도식 지도"></svg>
+<div class="legend"><span style="--c:var(--bad)">적색 · 오늘 방문</span><span style="--c:var(--warn)">황색 · 3일 안</span><span style="--c:var(--ok)">녹색 · 정기 방문</span><span id="mapTemp"></span></div></div>
+
+<style>
+.scen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.scen button{border:1px solid var(--dk3);background:#12223a;border-radius:12px;padding:10px 8px;min-height:56px;color:var(--dkink);font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.scen button small{font-size:11px;font-weight:500;color:var(--dkmute)}
+.scen button:hover{border-color:var(--brand)}
+.sl{display:grid;gap:14px}
+.sl label{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px}
+.sl label small{font-size:11px;color:var(--dkmute)}
+.sl output{font-weight:800;font-size:15px;grid-row:1;grid-column:2}
+.sl input{grid-column:1/3;width:100%;accent-color:var(--brand);height:28px}
+</style>
+<div class="c s6"><h3>현장 상황 조절 <em>손으로 밀어 보세요</em></h3>
+<div class="scen" id="scen"><button data-s="calm">평상시<small>예상 13점</small></button><button data-s="watch">주의 필요<small>예상 46점</small></button><button data-s="alert">긴급 상황<small>예상 86점</small></button></div>
+<div class="sl">
+<label>식사 섭취율 <small>글로벌케어 · 식사·생활</small><output id="o-meal"></output><input type="range" id="meal" min="0" max="100" step="5"></label>
+<label>수축기 혈압 (mmHg) <small>간호 · 신체 건강</small><output id="o-sbp"></output><input type="range" id="sbp" min="80" max="200" step="1"></label>
+<label>가족 연락 공백 <small>사회복지상담 · 정서·고립</small><output id="o-contact"></output><input type="range" id="contact" min="0" max="14" step="1"></label>
+<label>바깥 기온 (익산 전체) <small>신소재자동차 · 주거·환경</small><output id="o-temp"></output><input type="range" id="temp" min="-15" max="38" step="1"></label>
+</div></div>
+
+<style>
+.trend{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;height:130px;margin-bottom:6px}
+.trend div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:12px;color:var(--dkmute)}
+.trend i{width:100%;max-width:46px;border-radius:8px 8px 4px 4px;background:#2c4a77;transition:height .4s}
+.trend b{color:var(--dkink);font-size:13px}
+.rules{margin-top:14px;border-top:1px solid var(--dk3);padding-top:12px;display:grid;gap:6px;font-size:12px;color:var(--dkmute)}
+.rules p::before{content:"✓ ";color:var(--ok);font-weight:800}
+</style>
+<div class="c s6"><h3>4주 식사량 추이 <em id="trSub"></em></h3><div class="trend" id="trend"></div>
+<div class="rules"><p>의료 진단이 아닌 생활 변화 판단이며, 최종 조치는 복지관 담당자가 결정합니다</p><p>광고에는 건강·돌봄 기록을 쓰지 않습니다</p><p>기록은 어르신·보호자 동의 범위 안에서만 공유합니다</p></div></div>
+
+</div>
+</section>
+</main>
+
+<script>
+{
+const DIET={dm:{n:'당뇨 맞춤식',w:'끼니마다 탄수화물 양을 일정하게 맞춰 혈당이 갑자기 오르지 않게 합니다.',f:[['열량','500kcal'],['탄수화물','60g'],['단백질','25g'],['나트륨','700mg↓']],m:['현미잡곡밥','두부버섯 된장국','닭가슴살 채소볶음','브로콜리 들깨무침']},
+htn:{n:'고혈압 저염식',w:'국물과 양념의 소금을 줄이고 향신 채소로 맛을 냅니다.',f:[['열량','550kcal'],['탄수화물','75g'],['단백질','25g'],['나트륨','600mg↓']],m:['잡곡밥','무 맑은국','고등어구이','시금치나물']},
+soft:{n:'부드러운 연식',w:'잘게 다지고 부드럽게 익혀 삼킬 때 사레 위험을 줄입니다.',f:[['열량','450kcal'],['단백질','20g'],['질감','으깸'],['나트륨','600mg↓']],m:['소고기 채소죽','달걀찜','연두부','단호박 무스']},
+lipid:{n:'저지방 저염식',w:'기름진 고기 대신 생선과 두부로 단백질을 채웁니다.',f:[['열량','520kcal'],['지방','15g↓'],['단백질','25g'],['나트륨','600mg↓']],m:['보리밥','미역국','대구살 찜','숙주나물']},
+onc:{n:'고단백·고열량식',w:'암 치료 뒤 체중과 근육이 빠지지 않게 적은 양에도 단백질과 열량을 높입니다.',f:[['열량','700kcal'],['단백질','35g'],['구성','+간식'],['나트륨','700mg↓']],m:['영양 찹쌀밥','소고기 무국','연어 구이','단백질 두유']}};
+const MED={aml:['암로디핀 5mg','고혈압 · 아침'],los:['로사르탄 50mg','고혈압 · 아침'],met:['메트포르민 500mg','당뇨 · 아침·저녁'],ato:['아토르바스타틴 10mg','고지혈증 · 저녁'],asp:['아스피린 100mg','혈전 예방 · 아침'],don:['도네페질 5mg','치매 · 저녁'],tam:['탐수로신 0.2mg','전립선비대증 · 저녁'],cal:['칼슘·비타민D','골다공증 · 저녁']};
+const P=[
+{id:'a',n:'김순자',age:84,dong:'모현동',rel:'어머니',diet:'dm',rx:['aml','met','cal'],old:true,x:150,y:150,hist:[90,85,70],meal:50,sbp:148,med:'ok',move:'ok',face:'low',contact:4},
+{id:'b',n:'박영호',age:79,dong:'영등동',rel:'아버지',diet:'htn',rx:['los','tam'],old:false,x:390,y:170,hist:[100,95,100],meal:100,sbp:132,med:'ok',move:'ok',face:'same',contact:1},
+{id:'c',n:'이말례',age:88,dong:'남중동',rel:'어머니',diet:'soft',rx:['aml','asp','don'],old:true,x:265,y:200,hist:[70,55,40],meal:25,sbp:172,med:'none',move:'hard',face:'low',contact:9},
+{id:'d',n:'최정길',age:81,dong:'마동',rel:'아버지',diet:'lipid',rx:['los','asp','ato'],old:false,x:285,y:120,hist:[90,90,80],meal:75,sbp:158,med:'ok',move:'help',face:'same',contact:3},
+{id:'e',n:'정옥분',age:76,dong:'부송동',rel:'어머니',diet:'onc',rx:['cal'],old:false,x:330,y:62,hist:[95,100,90],meal:90,sbp:126,med:'ok',move:'ok',face:'same',contact:2},
+{id:'f',n:'윤덕수',age:86,dong:'어양동',rel:'아버지',diet:'dm',rx:['met','ato','tam'],old:true,x:460,y:96,hist:[80,75,75],meal:70,sbp:94,med:'miss',move:'help',face:'same',contact:6}];
+let S={sel:'a',temp:-3,view:'app',people:P.map(p=>({...p}))};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cur=()=>S.people.find(p=>p.id===S.sel);
+const C={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)'};
+const HEX={ok:'#2fa36b',warn:'#e3a12f',bad:'#e2513d'};
+
+function score(p,t){
+ const bp=p.sbp>=180||p.sbp<90?100:p.sbp>=160?60:p.sbp>=140?30:0;
+ const md={ok:0,miss:50,none:100}[p.med],mv={ok:0,help:50,hard:100}[p.move];
+ const body=.4*bp+.3*md+.3*mv;
+ const trend=p.meal<p.hist[2]&&p.hist[2]<p.hist[1];
+ const onc=p.diet==='onc'&&p.meal<=75;
+ const meal=Math.min(100,(100-p.meal)+(trend?20:0)+(onc?10:0));
+ const ct=p.contact>=7?40:p.contact>=3?20:0;
+ const emo=Math.min(100,(p.face==='low'?60:0)+ct);
+ const tt=t<=-5||t>=33?60:t<=0||t>=30?30:0;
+ const env=Math.min(100,tt+(p.old?40:0));
+ const total=Math.round(.3*body+.3*meal+.2*emo+.2*env);
+ const lv=total>=60?'bad':total>=30?'warn':'ok';
+ const R=[];
+ const add=(v,t,s)=>{if(v>0)R.push([Math.round(v*10)/10,t,s])};
+ add(.3*.4*bp,`혈압 ${p.sbp} mmHg`,'간호 · 신체 건강');
+ add(.3*.3*md,p.med==='none'?'약을 복용하지 않음':'약 일부 누락','간호 · 신체 건강');
+ add(.3*.3*mv,p.move==='hard'?'일어서기 어려움':'붙잡고 걸음','간호 · 신체 건강');
+ add(.3*(100-p.meal),`치료식 섭취율 ${p.meal}%`,'글로벌케어 · 식사·생활');
+ if(trend)add(.3*20,'식사량 2주 연속 감소','글로벌케어 · 식사·생활');
+ if(onc)add(.3*10,'암 회복기: 섭취 저하가 근육 감소로 이어짐','글로벌케어 · 식사·생활');
+ if(p.face==='low')add(.2*60,'표정이 어둡고 말수가 줄어듦','사회복지상담 · 정서·고립');
+ add(.2*ct,`가족 연락 ${p.contact}일째 없음`,'사회복지상담 · 정서·고립');
+ add(.2*tt,`${t<=0?'한파':'폭염'} ${t}℃`,'신소재자동차 · 주거·환경');
+ if(p.old)add(.2*40,'노후 주택: 단열 약한 외벽·창호','신소재자동차 · 주거·환경');
+ R.sort((a,b)=>b[0]-a[0]);
+ return{total,lv,parts:[['신체 건강','간호학',30,body],['식사·생활','글로벌케어',30,meal],['정서·고립','사회복지상담',20,emo],['주거·환경','신소재자동차',20,env]],R};
+}
+const LV={ok:['녹색','정기 방문 유지','다음 주 같은 요일에 방문합니다'],warn:['황색','3일 안에 추가 방문','안부 매니저가 이번 주 한 번 더 찾아갑니다'],bad:['적색','오늘 방문 · 기관 연계','복지관·보건소와 함께 오늘 확인합니다']};
+const TODO={ok:['주말에 안부 전화 드리기','이번 주 식단 확인하기','다음 방문 일정 보기'],warn:['오늘 저녁 전화 드리기','추가 방문 일정 확인하기','식단 조정 요청하기'],bad:['지금 바로 전화하기','복지관 담당자와 통화하기','오늘 방문 결과 기다리기']};
+const MEMO={ok:'오늘도 반갑게 맞아 주셨어요. 도시락을 거의 다 드셨고 약도 잘 챙기고 계세요.',warn:'요즘 입맛이 없다고 하셔서 도시락을 절반쯤 남기셨어요. 이번 주에 한 번 더 들러 볼게요.',bad:'오늘은 기운이 많이 없어 보이셨어요. 복지관 담당자와 함께 오늘 다시 찾아뵙겠습니다.'};
+
+function app(){
+ const p=cur(),s=score(p,S.temp),d=DIET[p.diet],l=LV[s.lv];
+ $('aTitle').textContent=`${p.n} ${p.rel}`;$('aAv').textContent=p.n[0];
+ $('aStat').style.background=`linear-gradient(135deg,${HEX[s.lv]},color-mix(in srgb,${HEX[s.lv]} 70%,#0f1b2b))`;
+ $('aStat').innerHTML=`<div class="row"><div><p class="lv">오늘 ${esc(p.rel)} 상태</p><p class="nm">${l[0]} · ${s.lv==='ok'?'평소와 같아요':s.lv==='warn'?'살펴봐 주세요':'오늘 확인이 필요해요'}</p></div><p class="sc">${s.total}<small> 점</small></p></div><p class="nx">${l[1]} · ${l[2]}</p>`;
+ $('aTodoSub').textContent=l[0]+' 기준';
+ $('aTodo').innerHTML=TODO[s.lv].map((t,i)=>`<button data-t="${i}"><b style="background:${HEX[s.lv]}">${i+1}</b>${t}</button>`).join('');
+ $('aMemo').innerHTML=`<h4>안부 매니저 한마디 <span>오늘 10:20 방문</span></h4><p>${MEMO[s.lv]}</p><div class="by"><i>이</i>이영숙 매니저 · 온길 시니어 안부 매니저</div>`;
+ $('aDiet').innerHTML=`<h4>이번 주 치료식 <span>섭취 ${p.meal}%</span></h4><span class="tag">${d.n}</span><p style="font-size:13px">${d.w}</p><div class="nut">${d.f.map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('')}</div><div class="dish">${d.m.map(x=>`<span>${x}</span>`).join('')}</div>`;
+ $('aMed').innerHTML=`<h4>드시는 약 <span>이번 주 복용</span></h4><div class="med">${p.rx.map((k,i,a)=>{const miss=p.med==='none'||(p.med==='miss'&&i===a.length-1);return`<div><b>${MED[k][0]}</b><small>${MED[k][1]}</small><em style="background:color-mix(in srgb,${HEX[miss?'bad':'ok']} 16%,transparent);color:${HEX[miss?'bad':'ok']}">${miss?'누락':'복용'}</em></div>`}).join('')}</div>`;
+ const t=S.temp,wx=t<=-5?'한파 특보':t>=33?'폭염 특보':t<=0?'추운 날':t>=30?'더운 날':'평온한 날씨';
+ $('aEnv').innerHTML=`<h4>날씨와 집 안 환경 <span>기상청 연동 예정</span></h4><div class="env"><p class="t">${t}℃</p><p><b>익산 ${wx}</b><br>${p.old?'노후 주택이라 실내 온도가 빨리 바뀌어요. 난방·냉방 확인을 부탁드려요.':'집 안 환경은 안정적이에요.'}</p></div>`;
+ const pub=t<=0?['겨울철 에너지바우처','난방비 지원 대상인지 익산시 행정복지센터에서 확인할 수 있어요.']:t>=30?['무더위 쉼터 안내','가까운 경로당 쉼터를 확인해 보세요.']:['통합돌봄 상담','상태 변화가 이어지면 복지관이 공공 돌봄 연계를 도와드려요.'];
+ $('aPub').innerHTML=`<h4>${pub[0]}</h4><p>${pub[1]}</p>`;
+}
+function ops(){
+ const p=cur(),s=score(p,S.temp),l=LV[s.lv];
+ $('people').innerHTML=S.people.map(q=>{const r=score(q,S.temp);return`<button data-id="${q.id}" aria-pressed="${q.id===S.sel}"><i style="background:${HEX[r.lv]}"></i>${esc(q.n)}<small>${esc(q.dong)} · ${r.total}</small></button>`}).join('');
+ $('vName').textContent=`${p.n} · ${p.age}세 · ${p.dong} · ${DIET[p.diet].n}`;
+ $('vScore').textContent=s.total;
+ const arc=$('ringArc');arc.style.stroke=HEX[s.lv];arc.style.strokeDashoffset=326.7*(1-s.total/100);
+ $('vLv').textContent=l[0];$('vLv').style.background=HEX[s.lv];
+ $('vAct').textContent=l[1];$('vSub').textContent=l[2];
+ $('vMark').style.left=`calc(${s.total}% - 2px)`;
+ $('maj').innerHTML=s.parts.map(([n,m,w,v])=>`<div class="row"><div class="nm"><b>${n}</b><small>${m} · 중요도 ${w}%</small></div><div class="tr"><i style="width:${v}%;background:${v>=60?HEX.bad:v>=30?HEX.warn:HEX.ok}"></i></div><div class="vl"><b>${Math.round(v)}</b> → ${(v*w/100).toFixed(1)}</div></div>`).join('')+`<div class="tot"><span>네 요소 기여 점수 합계</span><b>${s.total}점 · ${l[0]}</b></div>`;
+ $('why').innerHTML=s.R.length?s.R.slice(0,6).map(([v,t,m])=>`<li><b style="background:${HEX[v>=8?'bad':v>=4?'warn':'ok']}">+${v}</b><span>${esc(t)}<small>${m}</small></span></li>`).join(''):'<li><b style="background:#2fa36b">0</b><span>모든 항목이 평소 범위입니다</span></li>';
+ map();
+ const h=[...p.hist,p.meal],wk=['3주 전','2주 전','지난주','이번 주'];
+ $('trSub').textContent=h[3]<h[2]&&h[2]<h[1]?'2주 연속 감소':'추세 안정';
+ $('trend').innerHTML=h.map((v,i)=>`<div><b>${v}%</b><i style="height:${Math.max(6,v)}%;${i===3?`background:${HEX[s.lv]}`:''}"></i>${wk[i]}</div>`).join('');
+ for(const k of['meal','sbp','contact']){$(k).value=p[k]}$('temp').value=S.temp;
+ $('o-meal').textContent=p.meal+'%';$('o-sbp').textContent=p.sbp;$('o-contact').textContent=p.contact+'일';$('o-temp').textContent=S.temp+'℃';
+}
+function map(){
+ const t=S.temp;
+ let g=`<defs><radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+ <path d="M60 150 C60 70 140 30 250 28 C380 24 520 50 530 130 C540 210 470 280 330 284 C190 288 60 240 60 150Z" fill="#132640" stroke="#2a4570" stroke-width="2"/>
+ <path d="M90 230 C200 190 330 230 520 170" fill="none" stroke="#28476f" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+ <text x="512" y="190" fill="#5f7ea8" font-size="11" text-anchor="end">만경강 방향</text>
+ <path d="M270 30 L280 284" stroke="#3b5b86" stroke-width="3" stroke-dasharray="6 6"/>
+ <text x="290" y="276" fill="#5f7ea8" font-size="11">호남선</text>
+ <rect x="232" y="146" width="62" height="22" rx="6" fill="#203a5e"/><text x="263" y="161" fill="#9fb7d6" font-size="11" text-anchor="middle">익산역</text>`;
+ for(const q of S.people){const r=score(q,t),c=HEX[r.lv],on=q.id===S.sel;
+  g+=`<g data-id="${q.id}" style="cursor:pointer">${r.lv!=='ok'?`<circle cx="${q.x}" cy="${q.y}" r="${r.lv==='bad'?34:26}" fill="${c}" opacity=".18"/>`:''}<circle cx="${q.x}" cy="${q.y}" r="${on?11:8}" fill="${c}" stroke="${on?'#fff':'#0f1b2b'}" stroke-width="${on?3:2}"/><text x="${q.x+16}" y="${q.y-2}" fill="#e9f0f7" font-size="13" font-weight="700">${esc(q.n)} ${r.total}</text><text x="${q.x+16}" y="${q.y+14}" fill="#93a6bd" font-size="11">${esc(q.dong)}</text></g>`}
+ $('map').innerHTML=g;
+ $('mapTemp').textContent=`현재 기온 ${t}℃${t<=-5?' · 한파 특보':t>=33?' · 폭염 특보':''}`;
+}
+function render(){app();ops();window.claude?.hot?.snapshot?.(()=>S)}
+
+const SC={calm:{hist:[88,86,85],meal:85,sbp:138,med:'ok',move:'ok',face:'same',contact:2,old:true,temp:2},
+ watch:{hist:[80,70,60],meal:50,sbp:165,med:'ok',move:'ok',face:'same',contact:4,old:true,temp:-3},
+ alert:{hist:[70,55,40],meal:25,sbp:182,med:'miss',move:'help',face:'low',contact:3,old:true,temp:-9}};
+$('scen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {temp,...rest}=SC[b.dataset.s];Object.assign(cur(),rest,{hist:[...rest.hist]});S.temp=temp;render()});
+for(const k of['meal','sbp','contact'])$(k).addEventListener('input',e=>{cur()[k]=+e.target.value;render()});
+$('temp').addEventListener('input',e=>{S.temp=+e.target.value;render()});
+$('people').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sel=b.dataset.id;render()});
+$('map').addEventListener('click',e=>{const g=e.target.closest('g[data-id]');if(!g)return;S.sel=g.dataset.id;render()});
+const toast=m=>{$('aToast').textContent=m};
+$('aTodo').addEventListener('click',e=>{const b=e.target.closest('button');if(b)toast(`"${b.textContent.slice(1)}" 선택됨 (시연 화면)`)});
+$('aHelp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const h=b.dataset.h;
+ if(h==='msg')return toast('이영숙 매니저에게 메시지를 보냈어요 (시연)');
+ if(h==='cen')return toast('익산 복지관 상담 연결을 요청했어요 (시연)');
+ const p=cur(),s=score(p,S.temp),l=LV[s.lv];
+ const txt=`${p.n} ${p.rel}의 오늘 상태는 ${l[0]}, ${s.total}점입니다. ${l[2]}. 지금 할 일은 ${TODO[s.lv].join(', ')}입니다.`;
+ try{const ss=window.speechSynthesis;if(!ss)throw 0;ss.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='ko-KR';u.rate=.95;ss.speak(u);toast('소리로 읽는 중입니다')}catch(_){toast('이 브라우저에서는 소리 읽기를 쓸 수 없어요')}
+});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;view();try{scrollTo(0,0)}catch(_){}});
+function view(){for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===S.view);$('v-app').classList.toggle('on',S.view==='app');$('v-ops').classList.toggle('on',S.view==='ops')}
+const tick=()=>{const d=new Date(),h=String(d.getHours()).padStart(2,'0'),m=String(d.getMinutes()).padStart(2,'0');$('clock').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${h}:${m} 기준`;$('ptime').textContent=`${h}:${m}`};
+tick();setInterval(tick,30000);
+const start=d=>{if(d&&d.people)S=d;view();render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
