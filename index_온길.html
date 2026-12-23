@@ -1,0 +1,209 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>온길 AI · 식사를 챙기러 간 김에 안부를 묻습니다</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#17301F;--mute:#4A6352;--bg:#EEF4EC;--card:#fff;--line:#C9D8CC;--brand:#B34700;--green:#1F5C3A;--box:#12301E;--org:#F58A3C;--ok:#23784f;--warn:#96660a;--bad:#b3261e}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+header,main{max-width:1040px;margin:0 auto;padding:0 16px}header{padding-top:20px}h1{font-size:24px}header p{color:var(--mute)}
+.demo{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px;display:inline-block;margin-top:6px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 8px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;cursor:pointer;font-weight:700}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+button.main{background:var(--brand);border-color:var(--brand);color:#fff;width:100%}
+.people{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}.people button{white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:40px;align-items:start}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.wide{grid-column:1/-1}
+h2{font-size:17px;margin-bottom:8px}h2 small{font-weight:500;color:var(--mute);font-size:12px;margin-left:6px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}label{display:block;font-size:13px;color:var(--mute)}
+input:not([type=checkbox]),select,textarea{display:block;width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:8px 0}.chk input{width:22px;height:22px;flex:none}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row button{flex:1}
+.lv{display:inline-block;color:#fff;font-weight:800;border-radius:999px;padding:3px 14px}.big{font-size:30px;font-weight:800;margin:8px 0}
+.note{font-size:12px;color:var(--mute);margin-top:8px}ul{padding-left:18px}
+.alarm{background:var(--bad);color:#fff;border-radius:12px;padding:12px;font-weight:800;margin-bottom:10px}
+.week{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;margin:8px 0}.week div{border:1px dashed var(--line);border-radius:10px;padding:8px 0;color:var(--mute)}.week .on{background:var(--brand);border:1px solid var(--brand);color:#fff;font-weight:800}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-size:12px}tr[data-id]{cursor:pointer}tr.sel{background:#E3EEE3}
+dl{display:grid;grid-template-columns:110px 1fr;gap:4px 8px}dt{color:var(--mute);font-size:13px}dd{font-weight:600}
+summary{cursor:pointer;min-height:40px;font-weight:700;display:flex;align-items:center}
+button:disabled{opacity:.55;cursor:not-allowed}.wait{border:2px solid var(--warn);background:#fdf3dc;border-radius:12px;padding:12px;margin-bottom:10px}.wait button{display:block;margin-top:8px;font-size:13px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.tags span{background:#E3EEE3;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}.tags .hot{background:var(--bad);color:#fff}
+.sbar{margin:12px 0;gap:10px 8px}.sbar dd{font-weight:500}.sbar dt b{color:var(--brand);font-size:18px}.three{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.col{display:grid;gap:12px;min-width:0}@media(max-width:760px){.col{display:contents}#fam{order:1}#famDo{order:2}#famTrend{order:3}#famArea{order:4}#family>.wide{order:5}}
+h3{font-size:15px;margin:14px 0 6px}h3 small{color:var(--mute);font-weight:500}.lead{font-size:21px;font-weight:800;line-height:1.4;margin:8px 0}
+.steps,.todo{list-style:none;padding:0;display:grid;gap:8px}.steps li{display:flex;gap:10px;align-items:flex-start}.steps b{flex:none;font-size:12px;border-radius:999px;padding:2px 10px;background:#E3EEE3;color:var(--mute)}.steps .done b{background:var(--ok);color:#fff}.steps .now b{background:var(--warn);color:#fff}
+.todo{counter-reset:n;gap:12px}.todo li{counter-increment:n;padding-left:38px;position:relative}.todo li:before{content:counter(n);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;text-align:center;line-height:26px;font-size:14px}.todo b,.todo span{display:block}.todo span{color:var(--mute)}
+.warnbox{border:1px solid var(--bad);border-radius:12px;padding:10px 12px;margin-top:16px;font-size:14px}.warnbox b{color:var(--bad)}
+#famTrend svg{width:100%;max-width:440px;display:block}.t{font-size:12px;fill:var(--mute)}.v{font-size:14px;font-weight:800;fill:var(--ink)}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px;text-align:center;align-items:end;font-size:13px}.bars i{display:block;background:var(--brand);border-radius:6px 6px 0 0;margin:4px 14px;margin-bottom:4px}.bars span{color:var(--mute);font-size:12px}
+.area{grid-template-columns:52px 1fr;gap:12px 8px}.area dt{font-size:15px;font-weight:800;color:var(--ink)}.area dd b,.area dd span{display:block}.area dd span{font-weight:500;font-size:14px}
+.cap{font-size:13px;color:var(--mute);margin-top:4px}.menu{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.menu button{font-weight:600;padding:4px 12px}
+.plate{background:#E3EEE3;border-radius:14px;padding:12px 14px;margin:10px 0}.plate h3{margin:0;color:var(--mute)}.ate{font-size:26px;font-weight:800;line-height:1.35}.dish{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dish span{background:#fff;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}.dish .no{background:none;border:1px dashed var(--mute);color:var(--mute);padding:2px 11px}.dish small{margin-left:5px;font-weight:500}
+
+
+nav{grid-template-columns:1fr 1fr}nav button{font-size:17px;min-height:52px}nav small{display:block;font-weight:500;font-size:12px;opacity:.8}
+.words{background:var(--ink);color:#FFF6E8;border-radius:14px;padding:16px 18px;margin:12px 0;font-size:18px;line-height:1.55;font-weight:600}.words small{display:block;font-weight:500;font-size:13px;color:#D9C9B4;margin-top:6px}
+.empty{text-align:center;padding:48px 16px;color:var(--mute)}.empty b{display:block;font-size:24px;color:var(--ink);margin-bottom:8px}
+.go{display:grid;gap:8px;margin-top:16px}.hand{border:2px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.hand label{color:var(--ink);font-weight:700;font-size:15px}
+.calc{display:grid;gap:8px}.calc>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.ct{display:flex;justify-content:space-between}.ct .g{color:var(--brand);font-size:18px}.calc ul{list-style:none;padding:0;margin:2px 0 0}.calc li{display:flex;justify-content:space-between;gap:12px;font-size:14px}.calc .z{color:var(--mute)}.calc .note{margin-top:4px}.calc>.sum{display:flex;justify-content:space-between;gap:12px;background:var(--ink);border-color:var(--ink);color:#fff}
+.cues{list-style:none;padding:0;display:grid;gap:8px}.cues li{background:#E3EEE3;border-radius:12px;padding:10px 12px;font-size:14px}.cues b,.cues span,.cues em{display:block}.cues b{font-size:15px}.cues em{font-style:normal;color:var(--brand);font-weight:700}.cues .hot{border:2px solid var(--bad);background:#fff}
+#family .col{align-content:start}footer{max-width:1040px;margin:0 auto;padding:0 16px 32px;color:var(--mute);font-size:12px;display:flex;justify-content:space-between;gap:12px;align-items:center}footer button{min-height:36px;font-size:12px;font-weight:500;flex:none}
+
+header{max-width:none;background:var(--green);color:#fff;padding:22px max(16px,calc((100vw - 1008px)/2)) 78px}header p{color:#CFE5D4}h1{font-size:26px;font-weight:800}
+main{margin-top:-62px}main .grid{position:relative}
+nav button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}nav button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--green)}
+.people button{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}.people button[aria-pressed=true]{background:var(--org);border-color:var(--org);color:#2B1200}
+.card{border:0;border-radius:22px;padding:18px}.card>h2:first-child{color:var(--green)}
+button.main{background:var(--org);border-color:var(--org);color:#2B1200;min-height:56px;border-radius:16px;font-size:17px;font-weight:800}
+.menu{background:var(--box);border-radius:20px;padding:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.menu button{border:0;border-radius:13px;min-height:62px;padding:6px 4px;font-weight:700;line-height:1.3}.menu button small{display:block;font-size:12px;color:var(--green)}.menu button[aria-pressed=true]{background:var(--org);color:#2B1200}.menu button[aria-pressed=true] small{color:#2B1200}
+.plate{background:var(--box);color:#fff;border-radius:22px;padding:14px 12px 12px}.plate h3{color:#CFE5D4;padding:0 4px}.ate{padding:0 4px}.dish{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dish span{border-radius:13px;padding:10px 4px;text-align:center;color:var(--ink);line-height:1.3}.dish .no{background:var(--org);border:0;color:#2B1200;padding:10px 4px}.dish small,.dish .no small{display:block;margin:2px 0 0;font-size:12px;color:var(--green)}.dish .no small{color:#2B1200}
+.calc{background:var(--box);border-radius:22px;padding:10px;gap:8px;grid-template-columns:1fr 1fr}.calc>div{background:#fff;border:0;border-radius:14px}.calc>.sum{grid-column:1/-1;background:none;padding:4px 8px}.ct{display:block}.ct b{display:block}.ct .g{font-size:28px;line-height:1.2}
+.words{background:#fff;color:var(--ink);border:2px solid var(--green)}.words small{color:var(--mute)}
+.week div{border:0;background:var(--bg)}.week .on{background:var(--green);border:0}.todo li:before{background:var(--green)}
+.hand{border-color:var(--green)}.next{background:#FFE3CC;color:#4F2100;border-radius:16px;padding:12px 14px;margin:14px 0}.next h3{margin:0 0 4px}.next ul{padding-left:18px}.next .note{color:#6B3A14}
+@media(max-width:420px){.menu button,.dish span{font-size:13px}.calc{padding:8px;gap:6px}.calc>div{padding:10px 8px}}
+</style></head><body>
+<header><h1>온길 AI</h1><p>식사를 챙기러 간 김에 부모님의 안부를 묻고, 걱정되면 더 자주 찾아갑니다.</p>
+<nav id="tabs"><button data-t="visit" aria-pressed="true">방문 기록<small>찾아간 온길 요원</small></button><button data-t="family" aria-pressed="false">안부 리포트<small>멀리 있는 자녀</small></button></nav>
+<div class="people" id="people"></div></header>
+<main>
+<section class="grid" id="visit">
+ <div class="card"><h2>오늘의 방문</h2><form id="form" autocomplete="off">
+  <h3>1. 식사 <small id="diet"></small></h3><label>얼마나 드셨나요<select name="meal"><option value="100">다 드심</option><option value="85">대부분</option><option value="75">3/4</option><option value="50">절반</option><option value="25">1/4</option><option value="0">안 드심</option></select></label>
+  <p class="cap">남기신 반찬 (누르면 표시)</p><div class="menu" id="left"></div>
+  <div class="f"><label>남기신 이유<select name="why"><option value="">확인하지 못함</option><option value="taste">입맛에 맞지 않음</option><option value="chew">씹거나 삼키기 힘듦</option><option value="much">양이 많음</option><option value="sick">몸이 불편함</option></select></label><label>양은 어떠셨나요<select name="amt"><option value="ok">알맞음</option><option value="less">부족함</option><option value="much">많음</option></select></label><label>좋아하시는 음식<input name="like" maxlength="40"></label><label>싫어하거나 못 드시는 음식<input name="avoid" maxlength="40" placeholder="알레르기 포함"></label></div>
+  <h3>2. 안부</h3><div class="f"><label>표정·대화<select name="face"><option value="same">평소와 같음</option><option value="low">어둡고 말수 적음</option></select></label><label>복약<select name="med"><option value="ok">정상</option><option value="miss">일부 누락</option><option value="none">안 드심</option></select></label><label>거동<select name="move"><option value="same">평소와 같음</option><option value="slow">불편해 보임</option><option value="help">부축이 필요함</option></select></label><label>가족 연락 공백(일)<input name="contact" type="number" min="0" max="30" required></label></div>
+  <label>들은 이야기와 특이사항<textarea name="memo" rows="2" placeholder="예) 점심을 두 숟갈만 드심"></textarea></label><div class="row" style="margin:8px 0"><button type="button" id="stt">말로 기록하기</button></div>
+  <h3>3. 측정 <small>어르신이 자동측정기로 재고 요원이 돕습니다</small></h3><div class="f"><label>수축기 혈압<input name="sbp" type="number" min="60" max="250" required></label><label>이완기 혈압<input name="dbp" type="number" min="30" max="160" required></label></div>
+  <details id="more"><summary>+ 맥박·체온·산소포화도 더 적기</summary><div class="f"><label>맥박(회/분)<input name="pulse" type="number" min="30" max="200" required></label><label>체온(℃)<input name="bt" type="number" min="33" max="42" step="0.1" required></label><label>산소포화도(%) · 선택<input name="spo2" type="number" min="70" max="100"></label></div></details>
+  <label class="chk"><input type="checkbox" name="sym"> 심한 두통·흉통·호흡곤란·의식 변화가 있음</label>
+  <div class="hand"><label>4. 자녀에게 전하는 한마디<textarea name="word" rows="3" maxlength="200" placeholder="오늘 부모님을 뵙고 느낀 점을 적어 주세요"></textarea></label><p class="note">AI가 대신 쓰지 않습니다. 얼굴을 보고 온 사람이 직접 적습니다.</p></div>
+  <button class="main">저장하고 AI 분석 보기</button><p class="note" id="msg" role="status"></p></form></div>
+ <div class="card" id="result"></div>
+</section>
+<section class="grid" id="family" hidden><div class="card wide" id="wait"></div>
+ <div class="col" id="fc1"><div class="card" id="fam"></div></div>
+ <div class="col" id="fc2"><div class="card" id="famDo"></div><div class="card" id="famTrend"></div></div>
+</section>
+</main>
+<footer><span>프로토타입 · 모두 가상 데이터 · 진단이 아닌 안부 확인 도구 · 기준값은 의료인 검증 전</span><button id="reset">처음으로</button></footer>
+<script>
+const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base={why:'',amt:'ok',like:'',avoid:'',pulse:74,bt:36.5,spo2:97,meal:85,med:'ok',face:'same',contact:2,sym:false,memo:'',word:'',saved:false,old:true,freq:1,prev:1,log:'',re:'',first:'',sbp:128,dbp:78};
+const P=[
+ {id:'a',n:'김순자',diet:'저염식',alt:['저염 콩나물밥','저염 미역국','닭고기찜','계란찜','애호박나물','무나물'],why:'sick',like:'두부조림',menu:['잡곡밥','저염 된장국','고등어구이','두부조림','시금치나물','백김치'],sbp:148,dbp:88,meal:50,face:'low',contact:4,left:['고등어구이','잡곡밥','시금치나물'],h:[[132,80,100],[136,82,85],[142,86,75]],memo:'어지러워서 점심을 남겼다고 하심. 밤에 잠을 설침',word:'손을 잡아 드리니 그제야 웃으셨어요. 자녀분 이야기를 제일 오래 하셨습니다. 오늘 저녁에 목소리 한번 들려주세요.'},
+ {id:'b',n:'박영호',diet:'저당식',alt:['보리밥','콩나물국','두부구이','생선구이','시금치나물','양배추쌈'],why:'taste',amt:'less',like:'나물 반찬',avoid:'오이',menu:['현미밥','미역국','닭가슴살 채소볶음','계란말이','콩나물무침','오이무침'],sbp:132,dbp:82,old:false,contact:1,left:['오이무침'],h:[[130,80,100],[134,84,85],[131,81,85]],word:'마당에 심은 상추를 자랑하셨어요. 다음에는 같이 뜯어 보기로 했습니다.'},
+ {id:'c',n:'이말례',diet:'부드러운 식단',alt:['닭죽','맑은 뭇국','연두부찜','으깬 단호박','무나물','나박김치 국물'],why:'sick',amt:'much',like:'계란찜',menu:['채소죽','맑은 두붓국','계란찜','으깬 감자','호박나물','물김치'],sbp:172,dbp:102,pulse:104,meal:25,med:'miss',face:'low',contact:5,freq:3,prev:5,left:['계란찜','으깬 감자','호박나물','물김치'],move:'slow',h:[[158,94,75],[164,96,50],[168,98,50]],word:'기운이 없으신데도 밥은 먹었느냐고 저를 먼저 챙기셨어요. 오늘은 꼭 전화드려 주세요.'}
+].map(p=>({...base,move:'same',...p}));
+const STEP=[1,2,3,5],DAYS={1:['수'],2:['화','금'],3:['월','수','금'],5:['월','화','수','목','금']};
+let sel='a';const outT=2,cur=()=>P.find(p=>p.id===sel);
+const MOVE={same:'평소와 같음',slow:'불편해 보임',help:'부축이 필요함'};
+const ATE={100:'다 드셨습니다',85:'거의 다 드셨습니다',75:'4분의 3을 드셨습니다',50:'절반만 드셨습니다',25:'4분의 1만 드셨습니다',0:'드시지 않았습니다'};
+const josa=w=>w+((w.charCodeAt(w.length-1)-0xAC00)%28?'은':'는');
+const leftOf=p=>Array.isArray(p.left)?p.left:[];
+let leftSel=[];
+const drawLeft=()=>{$('diet').textContent=cur().diet;$('left').innerHTML=cur().menu.map(m=>`<button type="button" data-m="${m}" aria-pressed="${leftSel.includes(m)}">${m}<small>${leftSel.includes(m)?'남김':'드심'}</small></button>`).join('')};
+// 방문 담당 제안: 안심 단계이면서 주 1회로 안정된 분만 시니어요원, 그 외는 자격이 있는 돌봄요원
+const staff=(p,j)=>j.lv===0&&j.prop===1&&p.freq===1&&p.re!=='need'?'시니어요원':'돌봄요원';
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+// 특이사항 단서 추출: 키워드 규칙. 점수에는 넣지 않고 사람이 확인
+const CUE=[['어지러움',/어지|현기증/],['낙상 위험',/넘어|낙상|비틀/],['식욕 저하',/입맛|안 드|못 드|남겼|남기|두 숟갈/],['수면 문제',/잠을|못 주무|설침|불면/],['통증',/아프|통증|쑤시/],['우울·외로움',/외롭|우울|죽고|살기 싫/],['부종',/부었|부종|붓/],['호흡·흉부 증상',/숨이|호흡|가슴|흉통/,1],['신경학적 증상',/말이 어눌|한쪽|마비|의식/,1]];
+const cues=p=>CUE.filter(c=>c[1].test(p.memo));
+// 규칙 기반 판정. 기준값은 시연용이며 실증 전 의료인 검증이 필요
+function judge(p){
+ const R=[],spo=p.spo2===''?null:p.spo2;
+ const v=[];
+ const bp=p.sbp>=180||p.dbp>=110||p.sbp<90?100:p.sbp>=160||p.dbp>=100?60:p.sbp>=140||p.dbp>=90?30:0;if(bp)v.push([bp,`혈압 ${p.sbp}/${p.dbp}`]);
+ const hr=p.pulse<50||p.pulse>120?100:p.pulse<60||p.pulse>100?60:0;if(hr)v.push([hr,`맥박 ${p.pulse}회`]);
+ const t=p.bt>=38||p.bt<35?100:p.bt>=37.5?60:0;if(t)v.push([t,`체온 ${p.bt}℃`]);
+ const o=spo===null?0:spo<=91?100:spo<=94?60:0;if(o)v.push([o,`산소포화도 ${spo}%`]);
+ const vit=Math.max(0,...v.map(x=>x[0])),body=Math.min(100,vit+{ok:0,miss:20,none:40}[p.med]);
+ v.forEach(x=>R.push(x[1]));if(p.med!=='ok')R.push(p.med==='miss'?'약 일부 누락':'약을 안 드심');
+ const food=100-p.meal;if(p.meal<=50)R.push(`도시락 섭취 ${p.meal}%`);
+ const mood=Math.min(100,(p.face==='low'?50:0)+(p.contact>=3?30:0));if(p.face==='low')R.push('표정이 어둡고 말수 감소');if(p.contact>=3)R.push(`연락 공백 ${p.contact}일`);
+ const cold=outT<=-5||outT>=33,home=(cold?60:0)+(p.old?40:0);if(cold)R.push(`외부 기온 ${outT}℃`);if(p.old)R.push('노후 주택');
+ let score=Math.round(body*.3+food*.3+mood*.2+home*.2);
+ const urgent=p.sym||p.sbp<90||p.sbp>=220||p.dbp>=130||(spo!==null&&spo<=90)||p.pulse<40||p.pulse>130;
+ let lv=score>=60?2:score>=30?1:0,why='';
+ if(vit===100&&lv<2){lv=2;why='활력징후 위험 기준에 해당해 점수와 별도로 상향'}else if(vit===60&&lv<1){lv=1;why='활력징후 주의 기준에 해당해 점수와 별도로 상향'}
+ if(urgent){lv=3;why='긴급 기준 해당';if(p.sym)R.unshift('증상: 두통·흉통·호흡곤란·의식 변화')}
+ const target=lv>=2?5:lv===1?(score>=45?3:2):1;
+ // 올릴 때는 바로, 내릴 때는 2주 연속 안정이면 한 단계
+ let prop=p.freq,rule='현재 횟수 유지';
+ if(target>p.freq){prop=target;rule='위험 신호가 있어 바로 늘림'}
+ else if(target<p.freq){if(p.prev<p.freq){prop=STEP[STEP.indexOf(p.freq)-1];rule='지난주에 이어 2주 연속 안정이라 한 단계 줄임'}else rule='안정 1주차 · 한 주 더 안정되면 줄임'}
+ return{score,lv,urgent,vit,vs:v,target,prop,rule,why,R,parts:[['활력징후·복약',body,30],['식사',food,30],['정서·연락',mood,20],['주거·기온',home,20]]};
+}
+// 다음 도시락: 취향은 메뉴로, 양은 담는 양으로, 몸의 신호는 방문으로 답한다
+const MORE={'저염식':'나물과 단백질 반찬을 늘리고, 국과 김치는 그대로 둡니다','저당식':'채소와 단백질 반찬을 늘리고, 밥은 그대로 둡니다','부드러운 식단':'죽과 부드러운 반찬을 늘리고, 여러 번 나누어 드시게 합니다'};
+const words=t=>t.split(/[,，、·]/).map(x=>x.trim()).filter(Boolean);
+function nextBox(p){const t=[],l=leftOf(p),av=words(p.avoid),hit=m=>av.some(a=>m.includes(a)),sw=p.menu.map((m,i)=>[m,p.alt[i]]).filter(([m])=>hit(m)||(p.why==='taste'&&l.includes(m)));
+ sw.forEach(([m,a])=>t.push(hit(a)?`${m}: 대신할 반찬을 영양사가 정합니다`:`${m} 대신 ${a}`));
+ if(av.length)t.push(`제외할 음식: ${av.join(', ')}`);
+ if(p.why==='chew')t.push(`${l.length?l.join(', ')+': ':''}더 잘게, 부드럽게 조리`);
+ if(p.why==='sick')t.push('메뉴는 그대로 두고, 몸 상태를 먼저 살핍니다');
+ if(p.amt==='less')t.push(MORE[p.diet]);else if(p.amt==='much'||p.why==='much')t.push('한 번에 담는 양을 줄입니다');
+ if(!t.length)t.push('지금 식단을 그대로 이어 갑니다');return t}
+const nextHtml=(p,n)=>`<div class="next"><h3>다음 도시락 · ${p.diet}</h3><ul>${nextBox(p).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${p.like?`<p>좋아하시는 음식: <b>${esc(p.like)}</b></p>`:''}<p class="note">${n}</p></div>`;
+const NAME=['안심','주의','위험','긴급'],COL=['var(--ok)','var(--warn)','var(--bad)','var(--bad)'];
+const badge=j=>`<span class="lv" style="background:${COL[j.lv]}">${NAME[j.lv]}</span>`;
+const reBox=p=>p.re==='need'?'<div class="wait"><b>재측정 대기</b><br>한 번의 측정만으로 확정하지 않습니다. 5분 안정 후 다시 재서 저장하세요.<button type="button" data-skip>재측정 불가 · 첫 값으로 판정</button></div>':p.re==='done'&&p.first?`<p class="note">재측정 완료 · 첫 측정 ${esc(p.first)}</p>`:'';
+// 점수 계산 과정: 관찰 → 요소 점수 → 중요도를 곱한 기여 점수
+const pt=x=>Number.isInteger(x)?x:x.toFixed(1);
+function detail(p,j){const med={ok:0,miss:20,none:40}[p.med],vt=j.vs.length?j.vs.map(([n,t])=>[t,n]):[[`혈압 ${p.sbp}/${p.dbp}`,0]];
+ const rows=[[...vt,[{ok:'복약 정상',miss:'약 일부 누락',none:'약을 안 드심'}[p.med],med]],[[`도시락 ${p.meal}% 섭취`,100-p.meal]],[[p.face==='low'?'표정이 어둡고 말수 감소':'평소와 같은 표정',p.face==='low'?50:0],[`연락 공백 ${p.contact}일`,p.contact>=3?30:0]],[[p.old?'노후 주택':'주택 특이사항 없음',p.old?40:0],[`외부 기온 ${outT}℃`,outT<=-5||outT>=33?60:0]]];
+ return j.parts.map(([n,v,w],i)=>({n,v,w,g:v*w/100,o:rows[i],note:i===0&&j.vs.length>1?'측정값은 가장 높은 점수 하나만 적용':i===0&&j.vit+med>100?'최대 100점':i===1&&p.why==='taste'?'입맛 때문에 남기신 것으로 확인됨':''}))}
+function detailBox(p,j){const d=detail(p,j),sum=d.reduce((a,x)=>a+x.g,0);
+ return`<h2 style="margin-top:14px">점수가 나온 과정</h2><div class="calc">${d.map(x=>`<div><div class="ct"><b>${x.n}</b><b class="g">${pt(x.g)}점</b></div><ul>${x.o.map(([t,n])=>`<li class="${n?'':'z'}"><span>${esc(t)}</span><span>${n?'+'+n:0}</span></li>`).join('')}</ul><p class="note">요소 점수 ${x.v} × 중요도 ${x.w}% = ${pt(x.g)}점${x.note?' · '+x.note:''}</p></div>`).join('')}<div class="sum"><b>합계</b><b>${d.map(x=>pt(x.g)).join(' + ')} = ${pt(sum)}${Number.isInteger(sum)?'':' → '+j.score}점</b></div></div><p class="note">0~29점 안심 · 30~59점 주의 (45점부터 주 3회) · 60점 이상 위험</p>`}
+const phrase=(p,re)=>(p.memo.split(/[.!?\n]/).find(x=>re.test(x))||'').trim();
+function link(p,j,k){const v=j.parts.map(x=>x[1]*x[2]/100);
+ return{'어지러움':j.vit?`활력징후 ${pt(v[0])}점과 함께 확인할 신호`:'측정값은 정상이므로 이어지는지 확인','낙상 위험':'거동 기록과 함께 확인','식욕 저하':p.meal<100?`식사 ${pt(v[1])}점에 이미 반영된 신호`:'식사량은 정상이므로 다음 방문 때 확인','수면 문제':'점수 항목은 없지만 정서 변화와 함께 확인','통증':'점수 항목은 없지만 부위와 정도를 확인','우울·외로움':`정서·연락 ${pt(v[2])}점과 함께 확인할 신호`,'부종':'점수 항목은 없지만 간호사 확인 권장'}[k]||'긴급 증상인지 지금 바로 확인'}
+const cueBox=(p,j)=>{const c=cues(p);return c.length?`<h2 style="margin-top:16px">특이사항에서 찾은 단서</h2><ul class="cues">${c.map(x=>`<li${x[2]?' class="hot"':''}><b>${x[0]}</b><span>“${esc(phrase(p,x[1]))}”</span><em>${link(p,j,x[0])}</em></li>`).join('')}</ul>${c.some(x=>x[2])&&!p.sym?'<p style="color:var(--bad);font-weight:800">긴급 증상인지 지금 다시 확인하세요.</p>':''}<p class="note">같은 신호를 두 번 세지 않도록, 단서는 점수에 더하지 않고 사람이 확인합니다.</p>`:''};
+const urgentBox=j=>j.urgent?'<p class="alarm">방문 횟수와 별개로 지금 119 또는 의료기관에 연락하세요.</p>':'';
+function changes(p){const o=p.h[0],c=[],ds=p.sbp-o[0],dm=p.meal-o[2];
+ if(Math.abs(ds)>=10)c.push(`혈압이 ${ds>0?'높아졌습니다':'낮아졌습니다'} (${o[0]}/${o[1]} → ${p.sbp}/${p.dbp})`);
+ if(Math.abs(dm)>=20)c.push(`식사량이 ${dm>0?'늘었습니다':'줄었습니다'} (${o[2]}% → ${p.meal}%)`);
+ if(p.contact>=3)c.push(`${p.contact}일 동안 연락이 뜸했습니다`);if(p.face==='low')c.push('표정이 어둡고 말수가 줄었습니다');if(p.med!=='ok')c.push(p.med==='miss'?'약을 일부 거르셨습니다':'약을 드시지 않았습니다');return c}
+function todo(p,j){if(j.urgent)return[['지금 바로 전화하기'],['연결되지 않으면 119에 신고하기'],['드시는 약과 병력을 구급대에 알릴 준비하기']];
+ const c=cues(p).map(x=>x[0]),t=[];
+ if(j.lv===2)t.push(['오늘 바로 전화하기','몸은 좀 어떠세요? 지금 불편한 데 있으세요?']);else if(j.lv===1)t.push(['오늘 저녁 전화하기','오늘은 누구랑 이야기 나누셨어요?']);
+ if(c.includes('어지러움'))t.push(['어지러움이 이어지는지 확인하기','일어날 때 핑 도는 느낌이 있으세요?']);
+ if(p.med!=='ok')t.push(['약 봉투가 남아 있는지 확인하기','오늘 아침 약은 드셨어요?']);
+ if(p.meal<=50)t.push(p.why==='taste'?['드시고 싶은 음식 여쭤보기','요즘 뭐가 드시고 싶으세요?']:['못 드신 이유를 여쭤보기',leftOf(p).length?`${josa(leftOf(p)[0])} 드시기 힘드셨어요?`:'요즘 입맛이 없으세요?']);
+ if(outT<=-5)t.push(['난방 상태 확인하기','보일러는 잘 돌아가요?']);if(outT>=33)t.push(['냉방과 물 섭취 확인하기','물은 자주 드세요?']);
+ if(!t.length)t.push(['평소처럼 안부 전화 드리기','이번 주는 어떻게 지내셨어요?']);return t.slice(0,4)}
+function trend(p){const L=['3주 전','2주 전','지난주','이번'],bp=[...p.h.map(x=>[x[0],x[1]]),[p.sbp,p.dbp]],ml=[...p.h.map(x=>x[2]),p.meal],X=i=>45+i*90,lo=Math.min(140,...bp.map(v=>v[0]))-6,hi=Math.max(140,...bp.map(v=>v[0]))+6,Y=v=>Math.round(118-(v-lo)/(hi-lo)*88);
+ return`<h2>최근 네 번의 방문</h2><h3>수축기 혈압 <small>mmHg</small></h3><svg viewBox="0 0 360 150" role="img" aria-label="수축기 혈압 ${bp.map((v,i)=>L[i]+' '+v[0]).join(', ')}"><line x1="10" x2="350" y1="${Y(140)}" y2="${Y(140)}" stroke="#9DB5A4" stroke-dasharray="4 4"/><text x="350" y="${Y(140)+13}" text-anchor="end" class="t">기준 140</text><polyline points="${bp.map((v,i)=>X(i)+','+Y(v[0])).join(' ')}" fill="none" stroke="var(--brand)" stroke-width="3"/>${bp.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v[0])}" r="${i===3?6:4}" fill="var(--brand)"/><text x="${X(i)}" y="${Y(v[0])-11}" text-anchor="middle" class="v">${v[0]}</text><text x="${X(i)}" y="145" text-anchor="middle" class="t">${L[i]}</text>`).join('')}</svg>
+ <h3>도시락 섭취</h3><div class="bars">${ml.map((v,i)=>`<div><b>${v}%</b><i style="height:${Math.max(3,v*.7)}px;opacity:${i===3?1:.45}"></i><span>${L[i]}</span></div>`).join('')}</div><p class="note">혈압은 한 번의 값보다 이어지는 흐름이 중요합니다. 시연용 가상 기록입니다.</p>`}
+function fill(){const p=cur(),f=$('form').elements;for(const k of['meal','face','med','move','contact','memo','sbp','dbp','pulse','bt','spo2','word','why','amt','like','avoid'])f[k].value=p[k];f.sym.checked=p.sym;leftSel=[...leftOf(p)];drawLeft();$('msg').textContent=''}
+function result(p,j){if(!p.saved){$('result').innerHTML='<h2>AI 분석</h2><div class="empty"><b>기록을 기다리고 있습니다</b>방문 기록을 저장하면<br>AI가 점수와 판단 근거를 정리합니다.</div>';return}
+ const hold=p.re==='need',same=j.prop===p.freq;
+ $('result').innerHTML=`<h2>AI 분석</h2>${urgentBox(j)}${reBox(p)}${badge(j)}<p class="big">${j.score}점 · 주 ${p.log?p.freq:j.prop}회${p.log?'':' 제안'}</p>${p.log?`<p><b>${esc(p.log)}</b></p>`:`<p>현재 주 ${p.freq}회 → ${j.rule}</p>`}<p><b>찾아갈 사람: ${staff(p,j)}</b> ${staff(p,j)==='돌봄요원'?'(요양보호사·간호조무사·간호사)':'(교육 이수, 자격자 우선)'}</p>${j.why?`<p class="note">${j.why}</p>`:''}${detailBox(p,j)}${cueBox(p,j)}${nextHtml(p,'영양사가 확인한 뒤 확정합니다.')}
+ <div class="go">${p.log?'<button class="main" data-go="see">자녀 화면 보기</button>':`<button class="main" data-go="ok" ${hold?'disabled':''}>${hold?'재측정 후 결정할 수 있습니다':same?`주 ${p.freq}회 유지하고 자녀에게 알리기`:`주 ${j.prop}회로 바꾸고 자녀에게 알리기`}</button>${same||hold||j.prop<p.freq?'':`<button data-go="keep">이번에는 주 ${p.freq}회 유지</button>`}`}</div><p class="note">AI는 제안만 합니다. 결정은 사람이 합니다.</p>`}
+function report(p,j){const on=p.saved;$('wait').hidden=on;$('fc1').hidden=$('fc2').hidden=!on;
+ if(!on){$('wait').innerHTML=`<div class="empty"><b>${esc(p.n)} 님은 오늘 무엇을 드셨을까요?</b>온길 요원이 다녀오면 이곳에 알려 드립니다.</div>`;return}
+ const c=changes(p),day=DAYS[p.freq],line=j.urgent?'긴급 확인이 필요합니다.':j.lv===2?'빠른 확인이 필요한 변화가 있습니다.':j.lv===1?'평소와 다른 점이 있어 더 살피고 있습니다.':c.length?'안심 단계지만 달라진 점이 있습니다.':'평소와 비슷하게 지내고 계십니다.';
+ $('fam').innerHTML=`<h2>${esc(p.n)} 어르신 안부 리포트<small>${today()}</small></h2>${j.urgent?'<p class="alarm">지금 전화하고, 연결되지 않으면 119에 신고하세요.</p>':''}<div class="plate"><h3>이번 도시락 · ${p.diet}</h3><p class="ate">${ATE[p.meal]}</p><div class="dish">${p.menu.map(m=>leftOf(p).includes(m)?`<span class="no">${m}<small>남김</small></span>`:`<span>${m}<small>드심</small></span>`).join('')}</div></div>${p.word?`<blockquote class="words">“${esc(p.word)}”<small>오늘 찾아뵌 온길 요원이 직접 남긴 말</small></blockquote>`:''}<p>${badge(j)}</p><p class="lead">${line}</p>${c.length?`<h3>3주 전과 비교해 달라진 점</h3><ul>${c.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<h3>온길의 다음 방문</h3><p>${p.re==='need'?'이상값이 있어 다시 재고 있습니다.':p.log?`<b>${esc(p.log)}</b>`:`주 ${p.freq}회 방문 중이며, 횟수를 다시 살펴보고 있습니다.`}</p><div class="week">${'월화수목금'.split('').map(d=>`<div class="${day.includes(d)?'on':''}">${d}</div>`).join('')}</div>${nextHtml(p,'식단은 영양사가 확인한 뒤 확정합니다.')}`;
+ $('famDo').innerHTML=`<h2>${j.urgent?'지금 할 일':'오늘 전화로 여쭤보세요'}</h2><ol class="todo">${todo(p,j).map(([a,q])=>`<li><b>${a}</b>${q?`<span>“${q}”</span>`:''}</li>`).join('')}</ol>${j.urgent?'':'<p class="warnbox"><b>바로 119에 연락할 때</b><br>심한 두통이나 가슴 통증, 숨이 참, 한쪽 힘 빠짐, 말이 어눌함, 의식이 흐려짐</p>'}`;$('famTrend').innerHTML=trend(p)}
+function render(){const p=cur(),j=judge(p);$('people').innerHTML=P.map(q=>`<button data-id="${q.id}" aria-pressed="${q.id===sel}">${esc(q.n)}${q.saved?' · '+NAME[judge(q).lv]:''}</button>`).join('');result(p,j);report(p,j)}
+function show(t){for(const x of $('tabs').children){const on=x.dataset.t===t;x.setAttribute('aria-pressed',on);$(x.dataset.t).hidden=!on}$('people').hidden=t==='family';scrollTo(0,0)}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
+$('people').onclick=e=>{const b=e.target.closest('button');if(b){sttOff();sel=b.dataset.id;fill();render()}};
+$('left').onclick=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;leftSel=leftSel.includes(m)?leftSel.filter(x=>x!==m):[...leftSel,m];const s=$('form').elements.meal;if(leftSel.length&&s.value==='100')s.value='85';drawLeft();$('left').querySelector(`[data-m="${m}"]`).focus()};
+$('form').elements.meal.onchange=e=>{if(e.target.value==='100'){leftSel=[];drawLeft()}};
+$('more').addEventListener('invalid',()=>{$('more').open=true},true);
+$('form').onsubmit=e=>{e.preventDefault();sttOff();const f=e.target.elements,p=cur();for(const k of['sbp','dbp','pulse','bt','meal','contact'])p[k]=+f[k].value;p.spo2=f.spo2.value===''?'':+f.spo2.value;for(const k of['med','face','move','why','amt'])p[k]=f[k].value;for(const k of['like','avoid'])p[k]=f[k].value.trim();if(p.meal===100)p.why='';p.sym=f.sym.checked;p.memo=f.memo.value.trim();p.word=f.word.value.trim();p.left=p.meal===100?[]:[...leftSel];p.saved=true;p.log='';
+ const j=judge(p),bad=j.vit>=60&&!j.urgent;if(p.re==='need')p.re='done';else if(bad){p.re='need';p.first=`혈압 ${p.sbp}/${p.dbp} · 맥박 ${p.pulse} · 체온 ${p.bt}℃`}else{p.re='';p.first=''}if(j.urgent)p.re='';
+ render();$('msg').textContent=p.re==='need'?'기준을 벗어난 값이 있습니다. 5분 안정 후 다시 재서 저장하세요.':'저장했습니다.';$('result').scrollIntoView({block:'start'})};
+$('result').onclick=e=>{const p=cur();if(e.target.matches('[data-skip]')){p.re='done';p.first='';render();return}const g=e.target.dataset.go;if(!g)return;if(g==='see')return show('family');
+ const j=judge(p),from=p.freq,n=g==='ok'?j.prop:from;p.freq=n;p.prev=n<from?n:Math.min(p.prev,n);p.log=n===from?`주 ${n}회 방문을 유지합니다`:`방문을 주 ${from}회에서 ${n}회로 ${n>from?'늘렸습니다':'줄였습니다'}`;render();show('family')};
+$('reset').onclick=()=>location.reload();
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const sttOff=()=>{if(rec){const r=rec;rec=null;r.stop()}$('stt').textContent='말로 기록하기'};
+$('stt').onclick=()=>{if(rec)return sttOff();if(!SR){$('msg').textContent='이 브라우저는 음성 변환을 지원하지 않습니다. 자판의 마이크를 쓰세요.';return}
+ const r=new SR(),who=sel,f=$('form').elements.memo,pre=f.value;let done='';r.lang='ko-KR';r.continuous=true;r.interimResults=true;
+ r.onresult=e=>{if(who!==sel)return;let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)done+=t+' ';else tmp+=t}f.value=(pre+' '+done+tmp).trim()};
+ r.onerror=()=>{$('msg').textContent='음성 인식에 실패했습니다. 마이크 권한을 확인해 주세요.'};r.onend=()=>{if(rec===r)sttOff()};
+ rec=r;r.start();$('stt').textContent='기록 멈추기';$('msg').textContent='브라우저에 따라 음성이 제조사 서버로 전송될 수 있습니다.'};
+fill();render();
+</script></body></html>
