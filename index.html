@@ -6,6 +6,7 @@
 <title>온길 AI</title>
 <meta name="claude:search" content="독거 어르신 돌봄 서비스의 웹 시연 화면입니다. 왼쪽에는 보호자가 쓰는 스마트폰 앱이, 오른쪽에는 AI가 위험 점수를 계산한 근거를 보여주는 도시 분석 상황판이 나란히 있습니다. 조절 막대와 상황 버튼으로 점수가 바뀌는 모습을 시연할 수 있습니다. 스마트시티 관제 대시보드, 돌봄 앱 프로토타입입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef1f4,#0b0f14);--ink:light-dark(#18202a,#e8edf2);--mute:light-dark(#5f6b78,#98a4b0);--line:light-dark(#dfe4ea,#243041);--card:light-dark(#ffffff,#141b24);--brand:#e8743b;--brand2:light-dark(#c95a22,#f39a68);--ok:#2fa36b;--warn:#e3a12f;--bad:#e2513d;--dk:#0f1b2b;--dk2:#16263b;--dk3:#1e3250;--dkink:#e9f0f7;--dkmute:#93a6bd}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -149,11 +150,34 @@ main{display:grid;grid-template-columns:38fr 62fr;gap:0;min-height:calc(100vh - 
 .scale i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:#fff;transition:left .4s}
 .scale+div{display:flex;justify-content:space-between;font-size:11px;color:var(--dkmute);margin-top:6px}
 </style>
-<div class="c s5"><h3>AI 판단 결과 <em id="vName"></em></h3>
+<div class="c s5 vcard"><h3>AI 판단 결과 <em id="vName"></em></h3>
 <div class="verdict"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#24395a" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .5s,stroke .3s"/></svg><div><p><b id="vScore">0</b><span>/ 100 위험 점수</span></p></div></div>
 <div class="vt"><span class="lv" id="vLv"></span><h2 id="vAct"></h2><p id="vSub"></p></div></div>
 <div class="scale"><i id="vMark"></i></div><div><span>0 녹색 · 정기 방문</span><span>30 황색</span><span>60 적색 · 100</span></div>
 </div>
+
+<style>
+.mapbox{position:relative;height:340px;width:100%;border-radius:12px;overflow:hidden;background:#12223a;isolation:isolate}
+.mapbox #lmap{position:absolute;inset:0;background:#12223a}
+.map .mapbox>svg#map{position:absolute;inset:0;width:100%;height:100%;z-index:1000;background:#12223a}
+.map .mapbox.live>svg#map{display:none}
+.mapbox .leaflet-tile-pane{filter:brightness(.72) saturate(.55) contrast(1.05)}
+.mapbox .leaflet-tooltip{font:700 11px/1.2 inherit;padding:3px 6px}
+.mapbox .leaflet-popup-content{font-size:12px;line-height:1.6;margin:10px 12px;color:#16202c}
+.fac{background:#e9f0f7;color:#0f1b2b;border:2px solid #0f1b2b;border-radius:7px;font-size:11px;font-weight:800;display:grid;place-items:center}
+.vcard{display:flex;flex-direction:column}.vcard h3{margin-bottom:auto}.vcard .scale+div{margin-bottom:auto}.vcard .verdict{margin-top:12px}
+.mapbtn{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mapbtn button{border:1px solid var(--dk3);background:#12223a;color:var(--dkink);border-radius:10px;padding:6px 12px;min-height:36px;font-size:12px;cursor:pointer}
+.route{font-size:12px;color:var(--dkmute);margin-top:8px;line-height:1.7}.route b{color:var(--dkink)}
+.map .legend span.plain::before{display:none}
+</style>
+<div class="c s7 map"><h3>익산 시범 지역 지도 <em>가상 대상자 · 대략적 위치</em></h3>
+<div class="mapbox" id="mapbox"><div id="lmap"></div>
+<svg id="map" viewBox="0 0 560 300" role="img" aria-label="익산 동별 어르신 위험 등급 도식 지도"></svg>
+</div>
+<div class="mapbtn"><button type="button" id="mAll">전체 보기</button><button type="button" id="mSel">선택 대상 확대</button><button type="button" id="mRoute" aria-pressed="true">방문 경로 끄기</button></div>
+<p class="route" id="route"></p>
+<div class="legend"><span style="--c:var(--bad)">적색 · 오늘 방문</span><span style="--c:var(--warn)">황색 · 3일 안</span><span style="--c:var(--ok)">녹색 · 정기 방문</span><span class="plain" id="mapTemp"></span></div></div>
 
 <style>
 .maj{display:grid;gap:14px}
@@ -176,14 +200,11 @@ main{display:grid;grid-template-columns:38fr 62fr;gap:0;min-height:calc(100vh - 
 <div class="c s5"><h3>판단 근거 <em>점수를 올린 순서</em></h3><ol class="why" id="why"></ol></div>
 
 <style>
-.map svg{width:100%;height:auto;display:block}
+.map svg#map{width:100%;height:auto;display:block}
 .map text{font-family:inherit}
 .legend{display:flex;gap:14px;font-size:11px;color:var(--dkmute);margin-top:8px;flex-wrap:wrap}
 .legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--c)}
 </style>
-<div class="c s7 map"><h3>익산 시범 지역 현황 <em>도식 지도 · 실제 위치와 다름</em></h3><svg id="map" viewBox="0 0 560 300" role="img" aria-label="익산 동별 어르신 위험 등급 도식 지도"></svg>
-<div class="legend"><span style="--c:var(--bad)">적색 · 오늘 방문</span><span style="--c:var(--warn)">황색 · 3일 안</span><span style="--c:var(--ok)">녹색 · 정기 방문</span><span id="mapTemp"></span></div></div>
-
 <style>
 .scen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
 .scen button{border:1px solid var(--dk3);background:#12223a;border-radius:12px;padding:10px 8px;min-height:56px;color:var(--dkink);font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -215,10 +236,23 @@ main{display:grid;grid-template-columns:38fr 62fr;gap:0;min-height:calc(100vh - 
 <div class="c s6"><h3>4주 식사량 추이 <em id="trSub"></em></h3><div class="trend" id="trend"></div>
 <div class="rules"><p>의료 진단이 아닌 생활 변화 판단이며, 최종 조치는 복지관 담당자가 결정합니다</p><p>광고에는 건강·돌봄 기록을 쓰지 않습니다</p><p>기록은 어르신·보호자 동의 범위 안에서만 공유합니다</p></div></div>
 
+<style>
+.tbl{overflow-x:auto}
+.tbl table{width:100%;border-collapse:collapse;font-size:12px;min-width:620px}
+.tbl th{color:var(--dkmute);font-weight:600;text-align:right;padding:6px 10px;border-bottom:1px solid var(--dk3);white-space:nowrap}
+.tbl td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--dk3);white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl tbody tr{cursor:pointer}.tbl tbody tr.on{background:#1b3358}
+.tbl .bar2{display:inline-block;width:56px;height:6px;border-radius:3px;background:#22375a;margin-right:6px;overflow:hidden;vertical-align:middle}
+.tbl .bar2 i{display:block;height:100%;background:var(--brand)}
+</style>
+<div class="c s12"><h3>동별 돌봄 현황 <em>시연용 가상 수치</em></h3><div class="tbl"><table><thead><tr><th>행정동</th><th>65세+ 독거</th><th>온길 등록</th><th>오늘 치료식</th><th>노후주택 비율</th><th>한파·무더위 쉼터</th><th>담당 매니저</th><th>대표 대상자</th></tr></thead><tbody id="dongs"></tbody></table></div></div>
+
 </div>
 </section>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 {
 const DIET={dm:{n:'당뇨 맞춤식',w:'끼니마다 탄수화물 양을 일정하게 맞춰 혈당이 갑자기 오르지 않게 합니다.',f:[['열량','500kcal'],['탄수화물','60g'],['단백질','25g'],['나트륨','700mg↓']],m:['현미잡곡밥','두부버섯 된장국','닭가슴살 채소볶음','브로콜리 들깨무침']},
@@ -228,12 +262,47 @@ lipid:{n:'저지방 저염식',w:'기름진 고기 대신 생선과 두부로 �
 onc:{n:'고단백·고열량식',w:'암 치료 뒤 체중과 근육이 빠지지 않게 적은 양에도 단백질과 열량을 높입니다.',f:[['열량','700kcal'],['단백질','35g'],['구성','+간식'],['나트륨','700mg↓']],m:['영양 찹쌀밥','소고기 무국','연어 구이','단백질 두유']}};
 const MED={aml:['암로디핀 5mg','고혈압 · 아침'],los:['로사르탄 50mg','고혈압 · 아침'],met:['메트포르민 500mg','당뇨 · 아침·저녁'],ato:['아토르바스타틴 10mg','고지혈증 · 저녁'],asp:['아스피린 100mg','혈전 예방 · 아침'],don:['도네페질 5mg','치매 · 저녁'],tam:['탐수로신 0.2mg','전립선비대증 · 저녁'],cal:['칼슘·비타민D','골다공증 · 저녁']};
 const P=[
-{id:'a',n:'김순자',age:84,dong:'모현동',rel:'어머니',diet:'dm',rx:['aml','met','cal'],old:true,x:150,y:150,hist:[90,85,70],meal:50,sbp:148,med:'ok',move:'ok',face:'low',contact:4},
-{id:'b',n:'박영호',age:79,dong:'영등동',rel:'아버지',diet:'htn',rx:['los','tam'],old:false,x:390,y:170,hist:[100,95,100],meal:100,sbp:132,med:'ok',move:'ok',face:'same',contact:1},
-{id:'c',n:'이말례',age:88,dong:'남중동',rel:'어머니',diet:'soft',rx:['aml','asp','don'],old:true,x:265,y:200,hist:[70,55,40],meal:25,sbp:172,med:'none',move:'hard',face:'low',contact:9},
-{id:'d',n:'최정길',age:81,dong:'마동',rel:'아버지',diet:'lipid',rx:['los','asp','ato'],old:false,x:285,y:120,hist:[90,90,80],meal:75,sbp:158,med:'ok',move:'help',face:'same',contact:3},
-{id:'e',n:'정옥분',age:76,dong:'부송동',rel:'어머니',diet:'onc',rx:['cal'],old:false,x:330,y:62,hist:[95,100,90],meal:90,sbp:126,med:'ok',move:'ok',face:'same',contact:2},
-{id:'f',n:'윤덕수',age:86,dong:'어양동',rel:'아버지',diet:'dm',rx:['met','ato','tam'],old:true,x:460,y:96,hist:[80,75,75],meal:70,sbp:94,med:'miss',move:'help',face:'same',contact:6}];
+{id:'a',lat:35.9425,lng:126.9335,n:'김순자',age:84,dong:'모현동',rel:'어머니',diet:'dm',rx:['aml','met','cal'],old:true,x:150,y:150,hist:[90,85,70],meal:50,sbp:148,med:'ok',move:'ok',face:'low',contact:4},
+{id:'b',lat:35.9615,lng:126.959,n:'박영호',age:79,dong:'영등동',rel:'아버지',diet:'htn',rx:['los','tam'],old:false,x:390,y:170,hist:[100,95,100],meal:100,sbp:132,med:'ok',move:'ok',face:'same',contact:1},
+{id:'c',lat:35.9443,lng:126.9555,n:'이말례',age:88,dong:'남중동',rel:'어머니',diet:'soft',rx:['aml','asp','don'],old:true,x:265,y:200,hist:[70,55,40],meal:25,sbp:172,med:'none',move:'hard',face:'low',contact:9},
+{id:'d',lat:35.9512,lng:126.9505,n:'최정길',age:81,dong:'마동',rel:'아버지',diet:'lipid',rx:['los','asp','ato'],old:false,x:285,y:120,hist:[90,90,80],meal:75,sbp:158,med:'ok',move:'help',face:'same',contact:3},
+{id:'e',lat:35.9598,lng:126.9775,n:'정옥분',age:76,dong:'부송동',rel:'어머니',diet:'onc',rx:['cal'],old:false,x:330,y:62,hist:[95,100,90],meal:90,sbp:126,med:'ok',move:'ok',face:'same',contact:2},
+{id:'f',lat:35.9712,lng:126.9598,n:'윤덕수',age:86,dong:'어양동',rel:'아버지',diet:'dm',rx:['met','ato','tam'],old:true,x:460,y:96,hist:[80,75,75],meal:70,sbp:94,med:'miss',move:'help',face:'same',contact:6}];
+// 아래 수치는 모두 시연용 가상 데이터
+const DONG={모현동:{solo:612,reg:48,meal:31,old:44,shelter:6,mgr:'이영숙'},
+영등동:{solo:540,reg:37,meal:22,old:27,shelter:8,mgr:'김태호'},
+남중동:{solo:488,reg:52,meal:39,old:68,shelter:5,mgr:'이영숙'},
+마동:{solo:395,reg:33,meal:21,old:59,shelter:4,mgr:'박선미'},
+부송동:{solo:276,reg:19,meal:11,old:18,shelter:5,mgr:'박선미'},
+어양동:{solo:331,reg:26,meal:17,old:35,shelter:6,mgr:'김태호'}};
+const FAC=[{t:'주',n:'온길 도시락 주방 (가상)',d:'치료식 조리 · 배달 출발점',lat:35.9472,lng:126.9430},
+{t:'복',n:'협력 복지관 (가상)',d:'황색·적색 대상 상담 연계',lat:35.9558,lng:126.9648},
+{t:'보',n:'보건 연계 거점 (가상)',d:'혈압·복약 이상 시 연계',lat:35.9385,lng:126.9610}];
+let LM=null,MK={},ROUTE=null,routeOn=true;
+const visits=()=>S.people.map(q=>({q,r:score(q,S.temp)})).filter(x=>x.r.lv!=='ok').sort((a,b)=>b.r.total-a.r.total);
+const bounds=()=>L.latLngBounds([...S.people,...FAC].map(x=>[x.lat,x.lng]));
+function initMap(){
+ const box=$('mapbox');if(!window.L||LM||!box.clientWidth)return;
+ LM=L.map('lmap',{scrollWheelZoom:false});LM.fitBounds(bounds(),{padding:[28,28]});
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).on('tileload',()=>box.classList.add('live')).addTo(LM);
+ ROUTE=L.polyline([],{color:'#ffb37a',weight:3,dashArray:'7 7'}).addTo(LM);
+ for(const f of FAC)L.marker([f.lat,f.lng],{title:f.n,icon:L.divIcon({className:'fac',html:f.t,iconSize:[24,24]})}).bindPopup(`<b>${f.n}</b><br>${f.d}`).addTo(LM);
+ for(const q of S.people)MK[q.id]=L.circleMarker([q.lat,q.lng],{fillOpacity:.95}).bindTooltip('',{permanent:true,direction:'right',offset:[8,0]}).bindPopup('').on('click',()=>{S.sel=q.id;render()}).addTo(LM);
+ liveMap();
+}
+function liveMap(){
+ const v=visits();
+ $('route').innerHTML=v.length?`<b>오늘 점수 순 방문 순서</b> · 주방 → ${v.map((x,i)=>`${i+1}. ${esc(x.q.n)}(${x.r.total})`).join(' → ')}<br>점선은 직선 연결이며 실제 도로 경로가 아닙니다`:'<b>추가 방문 대상 없음</b> · 정기 방문 일정 유지';
+ if(!LM)return;
+ for(const q of S.people){const r=score(q,S.temp),m=MK[q.id],on=q.id===S.sel;
+  m.setStyle({color:on?'#fff':'#0f1b2b',weight:on?4:2,fillColor:HEX[r.lv]}).setRadius(on?12:9);
+  m.setTooltipContent(`${esc(q.n)} ${r.total}`);
+  m.setPopupContent(`<b>${esc(q.n)}</b> · ${q.age}세 · ${esc(q.dong)}<br>${DIET[q.diet].n} · 섭취 ${q.meal}%<br>위험 ${r.total}점 (${LV[r.lv][0]}) · ${LV[r.lv][1]}<br>담당 ${DONG[q.dong].mgr} 매니저`);}
+ ROUTE.setLatLngs(routeOn&&v.length?[[FAC[0].lat,FAC[0].lng],...v.map(x=>[x.q.lat,x.q.lng])]:[]);
+}
+function dongs(){
+ $('dongs').innerHTML=S.people.map(q=>{const d=DONG[q.dong],r=score(q,S.temp);return`<tr data-id="${q.id}" class="${q.id===S.sel?'on':''}"><td><b>${q.dong}</b></td><td>${d.solo}가구</td><td>${d.reg}명</td><td>${d.meal}식</td><td><span class="bar2"><i style="width:${d.old}%"></i></span>${d.old}%</td><td>${d.shelter}곳</td><td>${d.mgr}</td><td style="color:${HEX[r.lv]};font-weight:700">${esc(q.n)} ${r.total}점</td></tr>`}).join('');
+}
 let S={sel:'a',temp:-3,view:'app',people:P.map(p=>({...p}))};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -320,7 +389,7 @@ function map(){
  $('map').innerHTML=g;
  $('mapTemp').textContent=`현재 기온 ${t}℃${t<=-5?' · 한파 특보':t>=33?' · 폭염 특보':''}`;
 }
-function render(){app();ops();window.claude?.hot?.snapshot?.(()=>S)}
+function render(){app();ops();liveMap();dongs();window.claude?.hot?.snapshot?.(()=>S)}
 
 const SC={calm:{hist:[88,86,85],meal:85,sbp:138,med:'ok',move:'ok',face:'same',contact:2,old:true,temp:2},
  watch:{hist:[80,70,60],meal:50,sbp:165,med:'ok',move:'ok',face:'same',contact:4,old:true,temp:-3},
@@ -330,6 +399,13 @@ for(const k of['meal','sbp','contact'])$(k).addEventListener('input',e=>{cur()[k
 $('temp').addEventListener('input',e=>{S.temp=+e.target.value;render()});
 $('people').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sel=b.dataset.id;render()});
 $('map').addEventListener('click',e=>{const g=e.target.closest('g[data-id]');if(!g)return;S.sel=g.dataset.id;render()});
+$('dongs').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(!r)return;S.sel=r.dataset.id;render()});
+$('mAll').addEventListener('click',()=>LM&&LM.fitBounds(bounds(),{padding:[28,28]}));
+$('mSel').addEventListener('click',()=>{const p=cur();LM&&LM.setView([p.lat,p.lng],15)});
+$('mRoute').addEventListener('click',e=>{routeOn=!routeOn;e.target.textContent=routeOn?'방문 경로 끄기':'방문 경로 켜기';e.target.setAttribute('aria-pressed',routeOn);liveMap()});
+// 지도 칸 크기가 생기거나 바뀔 때마다 다시 맞춤 (모바일 탭 전환 포함)
+let lastW=0;const fit=()=>{const w=$('mapbox').clientWidth;if(!w)return;if(!LM)initMap();else if(w!==lastW){LM.invalidateSize();LM.fitBounds(bounds(),{padding:[28,28]})}lastW=w};
+window.ResizeObserver?new ResizeObserver(fit).observe($('mapbox')):addEventListener('resize',fit);
 const toast=m=>{$('aToast').textContent=m};
 $('aTodo').addEventListener('click',e=>{const b=e.target.closest('button');if(b)toast(`"${b.textContent.slice(1)}" 선택됨 (시연 화면)`)});
 $('aHelp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const h=b.dataset.h;
@@ -343,7 +419,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function view(){for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===S.view);$('v-app').classList.toggle('on',S.view==='app');$('v-ops').classList.toggle('on',S.view==='ops')}
 const tick=()=>{const d=new Date(),h=String(d.getHours()).padStart(2,'0'),m=String(d.getMinutes()).padStart(2,'0');$('clock').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${h}:${m} 기준`;$('ptime').textContent=`${h}:${m}`};
 tick();setInterval(tick,30000);
-const start=d=>{if(d&&d.people)S=d;view();render()};
+const start=d=>{if(d&&d.people)S=d;view();render();initMap()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
